@@ -1,0 +1,9 @@
+invoice_id,vendor,amount,po_amount,vendor_approved
+INV-1001,Northwind Supplies,4200,4200,true
+INV-1002,Harlow Engineering,18500,18500,true
+INV-1003,Cotswold Catering,950,950,true
+INV-1004,Brightline Print,3150,2800,true
+INV-1005,Quickfix Repairs,1200,1200,false
+INV-1006,Isis Stationery,780,750,true
+INV-1007,Oxon Cleaning,2300,,true
+INV-1008,Thames Logistics,12000,12000,true
