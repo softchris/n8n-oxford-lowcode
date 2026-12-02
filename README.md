@@ -17,8 +17,8 @@ diagrams, then a live demo in n8n.
 
 | Path | Contents |
 |------|----------|
-| `deck/Building-agents-with-n8n.pptx` | The 39-slide deck with speaker notes (Git LFS) |
-| `videos/` | Backup screen recordings, one per demo, for when a live demo fails (Git LFS) |
+| `deck/Building-agents-with-n8n.pptx` | The 39-slide deck with speaker notes |
+| `videos/` | Backup screen recordings, one per demo, for when a live demo fails |
 | `docs/img/` | Screenshots of each demo, used below |
 | `workflows/` | Exported n8n workflows, importable as JSON |
 | `data/` | Sample data: `invoices.csv` for the invoice demo |
@@ -33,9 +33,6 @@ Each is about 30 seconds. They are low resolution, so use them as a fallback onl
 - [`videos/02-rag-insurance.mp4`](videos/02-rag-insurance.mp4)
 - [`videos/03-multi-agent-router.mp4`](videos/03-multi-agent-router.mp4)
 - [`videos/04-invoice-agent.mp4`](videos/04-invoice-agent.mp4)
-
-Videos and the deck are stored with Git LFS. After cloning, run `git lfs install` once and then
-`git lfs pull` if the files look like small text pointers.
 
 ## Prerequisites
 
