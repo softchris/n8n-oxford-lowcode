@@ -1,0 +1,244 @@
+{
+  "name": "0 · How data flows (no AI)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9b188b81-9523-49cf-b205-ac7fa04b0df5",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"orders\": [\n    {\n      \"order_id\": \"O-1001\",\n      \"customer\": \"Amira\",\n      \"product\": \"Coffee beans\",\n      \"quantity\": 2,\n      \"price\": 12.5\n    },\n    {\n      \"order_id\": \"O-1002\",\n      \"customer\": \"Ben\",\n      \"product\": \"Espresso machine\",\n      \"quantity\": 1,\n      \"price\": 249\n    },\n    {\n      \"order_id\": \"O-1003\",\n      \"customer\": \"Chloe\",\n      \"product\": \"Mugs\",\n      \"quantity\": 6,\n      \"price\": 8\n    },\n    {\n      \"order_id\": \"O-1004\",\n      \"customer\": \"Dev\",\n      \"product\": \"Grinder\",\n      \"quantity\": 1,\n      \"price\": 89\n    },\n    {\n      \"order_id\": \"O-1005\",\n      \"customer\": \"Elif\",\n      \"product\": \"Filter papers\",\n      \"quantity\": 3,\n      \"price\": 4.5\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "4f3c64cb-7247-4f5f-bee6-ddef9162d80f",
+      "name": "Sample orders",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -256,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "orders",
+        "options": {}
+      },
+      "id": "70e2a366-55b5-41e8-b126-8a99bf93b16f",
+      "name": "One item per order",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6f0876d-b6f8-4009-a087-d8d66e03ff74",
+              "name": "total",
+              "value": "={{ $json.quantity * $json.price }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "1c339d12-7521-4649-ab39-e1a8e47dfc5a",
+      "name": "Add order total",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "edcbad6c-de4e-4615-9c6e-9f7330a903f6",
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 40,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b4de2b89-ff44-4ac9-a327-9433dc0e8622",
+      "name": "Keep orders of £40 or more",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "total",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d8dbbdbe-acc2-4755-9fe6-c232d3d2e587",
+      "name": "Biggest first",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        624,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "order_id"
+            },
+            {
+              "aggregation": "sum",
+              "field": "total"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4984d5fd-06df-406b-a4ca-07080cc29af0",
+      "name": "Sum it up",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 0 · How data flows through n8n (no AI yet)\nRun it, then click each node and compare its **input** and **output**.\n\n**1 item** with a list of orders, split into **5 items**, each given a total with an expression, filtered to **3**, sorted, then summed back into **1 item**.",
+        "height": 420,
+        "width": 1560,
+        "color": 7
+      },
+      "id": "1948b50f-4c8d-468a-8616-f7570c5d40a6",
+      "name": "Sticky Note · Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -144
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Sample orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample orders": {
+      "main": [
+        [
+          {
+            "node": "One item per order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per order": {
+      "main": [
+        [
+          {
+            "node": "Add order total",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add order total": {
+      "main": [
+        [
+          {
+            "node": "Keep orders of £40 or more",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep orders of £40 or more": {
+      "main": [
+        [
+          {
+            "node": "Biggest first",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Biggest first": {
+      "main": [
+        [
+          {
+            "node": "Sum it up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ffb6cf6c-1e54-4d98-804e-5c762f27c496",
+  "meta": {
+    "instanceId": "97da07f845a014e2257cbb773c2c5a436a96b9ff7542cf37f9c55bef2a8e9147"
+  },
+  "nodeGroups": [],
+  "id": "otAJLIIza4M6PHFD",
+  "tags": []
+}

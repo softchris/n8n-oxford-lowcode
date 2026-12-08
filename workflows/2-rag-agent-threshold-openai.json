@@ -1,0 +1,523 @@
+{
+  "name": "2 · RAG agent with threshold (OpenAI)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f837a1dd-230c-4904-aecb-ee0adb80aeba",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds five small sample PDFs from text, so the demo needs no uploads.\n// In production, replace this node with a Google Drive, Form or HTTP Request node.\nconst docs = [\n  {\n    \"product\": \"Home contents\",\n    \"fileName\": \"home-contents-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Home contents cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Home Contents Cover for people who own or rent a home in the UK.\",\n      \"What is covered. Fire, theft, flood, storm and escape of water are covered. Accidental damage is covered if you add the Accidental Damage option. Contents are covered up to the sum insured you choose, from £10,000 to £50,000. Any single item is covered up to £2,000 unless you list it separately on your policy.\",\n      \"Bicycles and belongings outside the home. Bicycles are covered against theft away from home up to £1,500 when you add the Personal Belongings option and lock the bicycle with an approved lock. Mobile phones and laptops are covered outside the home up to £1,000 in total with the same option.\",\n      \"Excess. The standard excess is £250 per claim. The excess is £100 if your home has an approved burglar alarm that is switched on when the theft occurs.\",\n      \"What is not covered. Wear and tear, intentional damage, and loss caused by moths or vermin are not covered. Contents are not covered if the home is unoccupied for more than 60 days in a row. Business equipment is covered up to £5,000 only.\",\n      \"Making a claim. Report a claim within 30 days of finding the loss. For theft, report to the police first and give us the crime reference number. Most claims are decided within 10 working days after we receive all documents.\",\n      \"Price and cancelling. Prices start from £8.50 per month for £20,000 of contents cover. You can cancel within 14 days of buying without charge.\"\n    ]\n  },\n  {\n    \"product\": \"Car\",\n    \"fileName\": \"car-cover-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Car cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Car Cover for private cars registered in the UK.\",\n      \"Cover levels. Comprehensive cover pays for damage to your own car from accidents, fire and theft, and for damage to other people and their property. Third party, fire and theft cover pays for damage to other people and their property, and for fire or theft of your own car. Third party only covers damage to other people and their property.\",\n      \"Excess. The standard excess is £250. You can choose a voluntary excess of £500 to lower the price. Windscreen repair has an excess of £75. Windscreen replacement has an excess of £125.\",\n      \"Courtesy car and driving abroad. Comprehensive cover includes a courtesy car for up to 14 days while your car is repaired at an approved garage. Cover works in the EU and the UK for up to 90 days a year.\",\n      \"No-claims discount. Your no-claims discount grows by one year for each claim-free year, up to five years. You can protect it with the No-claims Protection option, which allows one claim in three years without losing the discount.\",\n      \"What is not covered. Driving without a valid licence, driving under the influence of alcohol or drugs, racing and track days, and wear and tear are not covered. Mechanical breakdown is not covered unless you add Breakdown Cover.\",\n      \"Making a claim. Report theft within 24 hours and give us the police crime reference number. Report accidents within 7 days. Photos of the damage and the other driver details speed up the claim.\",\n      \"Price. Prices start from £42 per month for drivers aged 30 and over with five years no-claims discount. Prices depend on age, car, postcode and driving history.\"\n    ]\n  },\n  {\n    \"product\": \"Travel\",\n    \"fileName\": \"travel-cover-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Travel cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Travel Cover for UK residents.\",\n      \"Cover types. Single Trip covers one trip of up to 31 days. Annual Multi-trip covers unlimited trips in a year, each up to 31 days. You choose Europe or Worldwide.\",\n      \"Medical cover. Emergency medical costs are covered up to £5 million in Europe and £10 million worldwide. This includes emergency treatment, hospital stays and the journey home. Call our 24-hour emergency line before any treatment that costs more than £500.\",\n      \"Pre-existing medical conditions. You must tell us about any pre-existing medical condition when you buy. We may charge more or exclude the condition. Conditions you did not declare are not covered.\",\n      \"Cancellation, baggage and delay. Cancellation is covered up to £3,000 for reasons such as illness, injury or jury service. Baggage is covered up to £1,500, with a single item limit of £300. Travel delay pays £50 after a delay of 6 hours and £50 for each further 6 hours, up to £300.\",\n      \"Excess. The excess is £75 per claim, except for travel delay where no excess applies.\",\n      \"Winter sports. Skiing and snowboarding on marked pistes need the Winter Sports option. It adds cover for piste closure and equipment hire up to £500.\",\n      \"What is not covered. Travel against medical advice, injuries caused by drinking too much alcohol, and travel to a place where the UK government advises against all travel are not covered.\",\n      \"Price. Single Trip Europe prices start from £12. Annual Multi-trip Europe prices start from £48 per year.\"\n    ]\n  },\n  {\n    \"product\": \"Pet\",\n    \"fileName\": \"pet-cover-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Pet cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Lifetime Pet Cover for dogs and cats.\",\n      \"Cover. Lifetime Pet Cover pays vet fees for illness and injury, up to £7,500 per condition per policy year. Cover renews each year as long as you pay, including for long-term conditions.\",\n      \"Waiting periods. Illness cover starts after 14 days. Accident cover starts immediately after you buy.\",\n      \"Excess and co-payment. The excess is £99 per claim. For pets aged 9 or older you also pay 20 percent of each claim.\",\n      \"What is not covered. Pre-existing conditions, routine vaccinations, neutering, flea and worm treatment, and breeding costs are not covered. Dental treatment is covered only after an accident.\",\n      \"Making a claim. Send the vet invoice and clinical notes within 90 days of treatment. We pay the vet directly when the vet accepts direct payment, otherwise we refund you.\",\n      \"Price. Prices start from £15 per month for cats and £22 per month for dogs.\"\n    ]\n  },\n  {\n    \"product\": \"Term life\",\n    \"fileName\": \"term-life-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Term life cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Term Life Cover for adults living in the UK.\",\n      \"Cover. Term Life Cover pays a lump sum to your beneficiaries if you die during the term. Terms run from 10 to 40 years and cover runs from £50,000 to £1,000,000. Level term keeps the payout the same. Decreasing term lowers the payout each year and suits a repayment mortgage.\",\n      \"Critical illness option. Add Critical Illness Cover to receive a lump sum if you are diagnosed with a listed condition such as cancer, heart attack or stroke. Cover ends after one payout.\",\n      \"Who can apply. Adults aged 18 to 65 who live in the UK. You must answer health and lifestyle questions honestly. Smokers pay about twice the price of non-smokers.\",\n      \"What is not covered. Death by suicide in the first 12 months is not covered. Claims where health or lifestyle questions were answered untruthfully are not covered.\",\n      \"Making a claim. Your beneficiaries need the death certificate and the policy number. We aim to pay valid claims within 10 working days. You can place the policy in trust.\",\n      \"Price and cancelling. A non-smoker aged 30 pays from £9 per month for £100,000 of level term cover over 25 years. You can cancel within 30 days of buying without charge.\"\n    ]\n  }\n];\n\nfunction wrap(text, width = 86) {\n  const out = []; let line = '';\n  for (const w of text.split(' ')) {\n    if ((line + ' ' + w).trim().length > width) { out.push(line); line = w; }\n    else line = (line + ' ' + w).trim();\n  }\n  if (line) out.push(line);\n  return out;\n}\n\nfunction makePdf(title, paragraphs) {\n  const esc = (s) => s.replace(/\\\\/g, '\\\\\\\\').replace(/\\(/g, '\\\\(').replace(/\\)/g, '\\\\)');\n  const lines = [];\n  for (const p of paragraphs) { lines.push(...wrap(p)); lines.push(''); }\n  const pages = [];\n  for (let i = 0; i < lines.length; i += 48) pages.push(lines.slice(i, i + 48));\n  const objs = [];\n  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';\n  objs[2] = '<< /Type /Pages /Kids [' + pages.map((_, i) => (5 + i * 2) + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>';\n  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';\n  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';\n  pages.forEach((pl, i) => {\n    let s = '';\n    if (i === 0) s += 'BT /F2 16 Tf 56 790 Td (' + esc(title) + ') Tj ET\\n';\n    s += 'BT /F1 11 Tf 56 ' + (i === 0 ? 760 : 790) + ' Td 14 TL\\n';\n    for (const l of pl) s += '(' + esc(l) + ') Tj T*\\n';\n    s += 'ET';\n    objs[5 + i * 2] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (6 + i * 2) + ' 0 R >>';\n    objs[6 + i * 2] = '<< /Length ' + Buffer.byteLength(s, 'latin1') + ' >>\\nstream\\n' + s + '\\nendstream';\n  });\n  let out = '%PDF-1.4\\n'; const offs = [];\n  for (let n = 1; n < objs.length; n++) { offs[n] = Buffer.byteLength(out, 'latin1'); out += n + ' 0 obj\\n' + objs[n] + '\\nendobj\\n'; }\n  const xref = Buffer.byteLength(out, 'latin1');\n  out += 'xref\\n0 ' + objs.length + '\\n0000000000 65535 f \\n';\n  for (let n = 1; n < objs.length; n++) out += String(offs[n]).padStart(10, '0') + ' 00000 n \\n';\n  out += 'trailer\\n<< /Size ' + objs.length + ' /Root 1 0 R >>\\nstartxref\\n' + xref + '\\n%%EOF';\n  return Buffer.from(out, 'latin1');\n}\n\nconst items = [];\nfor (const d of docs) {\n  const binary = await this.helpers.prepareBinaryData(makePdf(d.title, d.paragraphs), d.fileName, 'application/pdf');\n  items.push({ json: { product: d.product, fileName: d.fileName }, binary: { data: binary } });\n}\nreturn items;"
+      },
+      "id": "be19c994-5f42-4197-9782-2cc1b8cde688",
+      "name": "Sample insurance PDFs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "insurance_products",
+          "mode": "id"
+        },
+        "clearStore": true
+      },
+      "id": "ad2d22f2-fe7d-4704-9fcb-2a502d5a77c4",
+      "name": "Add to vector store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        128,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "2671a07f-0591-4d6e-a405-30be7605bdc0",
+      "name": "Embeddings (ingest)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        1056
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "P2te1hgSpP3R9mIN",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "product",
+                "value": "={{ $json.product }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "33cb35f1-6472-45b3-acbc-668f00c6a12a",
+      "name": "PDF Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 80,
+        "options": {}
+      },
+      "id": "4fefea90-2943-4309-acde-2935af20cf31",
+      "name": "Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        256,
+        1264
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9fc1c3c6-272a-4c76-9f61-db802720ce7c",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -352,
+        1600
+      ],
+      "webhookId": "900e4889-642d-45b1-9ecd-1535debd71c3"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a customer assistant for Northpoint Insurance, a fictional sample company. Always search the Insurance products tool before you answer a question about cover. If the documents do not contain the answer, say so and suggest contacting support. Name the product guide you used. Keep answers short."
+        }
+      },
+      "id": "9d5f0a03-949a-4981-90d1-4015368ecbfe",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -32,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "id"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "39c0a5be-7919-4105-a84b-a002a9fdd29a",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        1856
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "P2te1hgSpP3R9mIN",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "118572b6-e96a-40a6-aa66-bd183c036138",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        16,
+        1856
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "86a7f43b-4da2-4526-a8ed-bad5191b5b2f",
+      "name": "Embeddings (query)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        2640
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "P2te1hgSpP3R9mIN",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Ingest\nPDFs to chunks to embeddings. Run once.",
+        "height": 760,
+        "width": 1000,
+        "color": 7
+      },
+      "id": "e32456c9-de4b-4724-b4c4-2186de3bbc38",
+      "name": "Sticky Note 1 · Inges",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Ask\nChat with the product guides.",
+        "height": 700,
+        "width": 920,
+        "color": 4
+      },
+      "id": "74295392-a699-4f1b-bc21-d67d52f81b10",
+      "name": "Sticky Note 2 · Ask\nC",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Search the insurance product guides (home contents, car, travel, pet, term life). Use it for what is covered, what is excluded, excess, claims and prices. Returns only passages that score above the similarity threshold.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ct8gRD7Z3qf9OVxR",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'The customer question, rephrased as a short search query', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "afc915f8-f5ff-4829-b58b-639cf7ffd513",
+      "name": "Insurance products",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        1856
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "id": "0fe15c62-d325-40b5-8d0b-b99f80cbf998",
+      "name": "When the agent searches",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        2448
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "value": "insurance_products",
+          "mode": "id"
+        },
+        "prompt": "={{ $json.query }}",
+        "topK": 8
+      },
+      "id": "006b0764-3c3b-44f2-8df7-158343e10cd9",
+      "name": "Search product guides",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        2448
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f6c098d3-5b8e-410d-a20b-d68ffa5115a1",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 0.3,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4618bbea-61d7-4c25-8949-0d7ece5f3880",
+      "name": "Keep score >= threshold",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        2448
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the chunks that passed the threshold into one text answer for the agent.\nconst hits = $input.all().map(i => i.json).filter(j => j.document);\nif (hits.length === 0) {\n  return [{ json: { response: 'No passage in the product guides scored above the similarity threshold. Tell the customer you do not know and suggest contacting support.' } }];\n}\nconst text = hits.map(h => `[${h.document.metadata?.product ?? 'Product guide'}, score ${h.score.toFixed(2)}]\\n${h.document.pageContent}`).join('\\n\\n');\nreturn [{ json: { response: text } }];"
+      },
+      "id": "a566424e-192a-4cf0-a8d6-3f306b03d55e",
+      "name": "Format for the agent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        2448
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Retrieve with a threshold\nThe agent calls this lane as its tool. It fetches the 8 nearest chunks, keeps only those with a similarity score at or above the threshold set in the Filter node, and returns them. If none pass, it tells the agent to say it does not know.",
+        "height": 560,
+        "width": 1100,
+        "color": 5
+      },
+      "id": "4fd7170a-ee3c-48b2-bb9c-eb45148ff4ee",
+      "name": "Sticky Note 3 · Retrieve",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        2288
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Sample insurance PDFs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample insurance PDFs": {
+      "main": [
+        [
+          {
+            "node": "Add to vector store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (ingest)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Add to vector store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Add to vector store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "PDF Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (query)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Search product guides",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insurance products": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When the agent searches": {
+      "main": [
+        [
+          {
+            "node": "Search product guides",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search product guides": {
+      "main": [
+        [
+          {
+            "node": "Keep score >= threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep score >= threshold": {
+      "main": [
+        [
+          {
+            "node": "Format for the agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c006e1c1-91f0-4f56-b90d-793dcad57d1b",
+  "meta": {
+    "instanceId": "97da07f845a014e2257cbb773c2c5a436a96b9ff7542cf37f9c55bef2a8e9147"
+  },
+  "nodeGroups": [],
+  "id": "ct8gRD7Z3qf9OVxR",
+  "tags": []
+}
