@@ -1,0 +1,163 @@
+{
+  "name": "1 · First agent (Ollama)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ec3df3a1-2d7d-4058-8d04-066dca28cd39",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e8edb8b6-612a-47bb-ad48-9418154133a5"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a friendly assistant for students on a low-code course. For weather questions, work out the latitude and longitude of the place yourself, then use the Weather tool. Use Wikipedia for factual background. Keep answers short and say which tool you used."
+        }
+      },
+      "id": "adba7e19-8d61-4235-9977-81324eb216a6",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.8:latest",
+        "options": {}
+      },
+      "id": "965b0f64-108b-47e9-93ab-5804911904df",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        208,
+        256
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "WU2tVMn03RzKY8j3",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "16b29858-cace-4f48-84fa-949cbe19f5ac",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get the current weather and today's forecast for a place. Needs the latitude and longitude of the place.",
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{ $fromAI('latitude', 'Latitude of the place as a decimal number, for example 51.75', 'number') }}&longitude={{ $fromAI('longitude', 'Longitude of the place as a decimal number, for example -1.26', 'number') }}&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto",
+        "options": {}
+      },
+      "id": "f6ef7eb2-1dfe-4d48-9a02-d80e487338aa",
+      "name": "Weather",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        528,
+        256
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "35c6b663-76b2-4dc4-a650-26166e534ebb",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        688,
+        256
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "75195976-969d-440c-8305-3a7f3c587c3d",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "rqS4Js1Xwi7E3VnP",
+  "tags": []
+}

@@ -1,0 +1,599 @@
+{
+  "name": "3 · Multi-agent router (Ollama)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "905669cc-427e-45cd-8f00-b8027844a43f",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds five small sample PDFs from text, so the demo needs no uploads.\n// In production, replace this node with a Google Drive, Form or HTTP Request node.\nconst docs = [\n  {\n    \"product\": \"Home contents\",\n    \"fileName\": \"home-contents-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Home contents cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Home Contents Cover for people who own or rent a home in the UK.\",\n      \"What is covered. Fire, theft, flood, storm and escape of water are covered. Accidental damage is covered if you add the Accidental Damage option. Contents are covered up to the sum insured you choose, from £10,000 to £50,000. Any single item is covered up to £2,000 unless you list it separately on your policy.\",\n      \"Bicycles and belongings outside the home. Bicycles are covered against theft away from home up to £1,500 when you add the Personal Belongings option and lock the bicycle with an approved lock. Mobile phones and laptops are covered outside the home up to £1,000 in total with the same option.\",\n      \"Excess. The standard excess is £250 per claim. The excess is £100 if your home has an approved burglar alarm that is switched on when the theft occurs.\",\n      \"What is not covered. Wear and tear, intentional damage, and loss caused by moths or vermin are not covered. Contents are not covered if the home is unoccupied for more than 60 days in a row. Business equipment is covered up to £5,000 only.\",\n      \"Making a claim. Report a claim within 30 days of finding the loss. For theft, report to the police first and give us the crime reference number. Most claims are decided within 10 working days after we receive all documents.\",\n      \"Price and cancelling. Prices start from £8.50 per month for £20,000 of contents cover. You can cancel within 14 days of buying without charge.\"\n    ]\n  },\n  {\n    \"product\": \"Car\",\n    \"fileName\": \"car-cover-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Car cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Car Cover for private cars registered in the UK.\",\n      \"Cover levels. Comprehensive cover pays for damage to your own car from accidents, fire and theft, and for damage to other people and their property. Third party, fire and theft cover pays for damage to other people and their property, and for fire or theft of your own car. Third party only covers damage to other people and their property.\",\n      \"Excess. The standard excess is £250. You can choose a voluntary excess of £500 to lower the price. Windscreen repair has an excess of £75. Windscreen replacement has an excess of £125.\",\n      \"Courtesy car and driving abroad. Comprehensive cover includes a courtesy car for up to 14 days while your car is repaired at an approved garage. Cover works in the EU and the UK for up to 90 days a year.\",\n      \"No-claims discount. Your no-claims discount grows by one year for each claim-free year, up to five years. You can protect it with the No-claims Protection option, which allows one claim in three years without losing the discount.\",\n      \"What is not covered. Driving without a valid licence, driving under the influence of alcohol or drugs, racing and track days, and wear and tear are not covered. Mechanical breakdown is not covered unless you add Breakdown Cover.\",\n      \"Making a claim. Report theft within 24 hours and give us the police crime reference number. Report accidents within 7 days. Photos of the damage and the other driver details speed up the claim.\",\n      \"Price. Prices start from £42 per month for drivers aged 30 and over with five years no-claims discount. Prices depend on age, car, postcode and driving history.\"\n    ]\n  },\n  {\n    \"product\": \"Travel\",\n    \"fileName\": \"travel-cover-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Travel cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Travel Cover for UK residents.\",\n      \"Cover types. Single Trip covers one trip of up to 31 days. Annual Multi-trip covers unlimited trips in a year, each up to 31 days. You choose Europe or Worldwide.\",\n      \"Medical cover. Emergency medical costs are covered up to £5 million in Europe and £10 million worldwide. This includes emergency treatment, hospital stays and the journey home. Call our 24-hour emergency line before any treatment that costs more than £500.\",\n      \"Pre-existing medical conditions. You must tell us about any pre-existing medical condition when you buy. We may charge more or exclude the condition. Conditions you did not declare are not covered.\",\n      \"Cancellation, baggage and delay. Cancellation is covered up to £3,000 for reasons such as illness, injury or jury service. Baggage is covered up to £1,500, with a single item limit of £300. Travel delay pays £50 after a delay of 6 hours and £50 for each further 6 hours, up to £300.\",\n      \"Excess. The excess is £75 per claim, except for travel delay where no excess applies.\",\n      \"Winter sports. Skiing and snowboarding on marked pistes need the Winter Sports option. It adds cover for piste closure and equipment hire up to £500.\",\n      \"What is not covered. Travel against medical advice, injuries caused by drinking too much alcohol, and travel to a place where the UK government advises against all travel are not covered.\",\n      \"Price. Single Trip Europe prices start from £12. Annual Multi-trip Europe prices start from £48 per year.\"\n    ]\n  },\n  {\n    \"product\": \"Pet\",\n    \"fileName\": \"pet-cover-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Pet cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Lifetime Pet Cover for dogs and cats.\",\n      \"Cover. Lifetime Pet Cover pays vet fees for illness and injury, up to £7,500 per condition per policy year. Cover renews each year as long as you pay, including for long-term conditions.\",\n      \"Waiting periods. Illness cover starts after 14 days. Accident cover starts immediately after you buy.\",\n      \"Excess and co-payment. The excess is £99 per claim. For pets aged 9 or older you also pay 20 percent of each claim.\",\n      \"What is not covered. Pre-existing conditions, routine vaccinations, neutering, flea and worm treatment, and breeding costs are not covered. Dental treatment is covered only after an accident.\",\n      \"Making a claim. Send the vet invoice and clinical notes within 90 days of treatment. We pay the vet directly when the vet accepts direct payment, otherwise we refund you.\",\n      \"Price. Prices start from £15 per month for cats and £22 per month for dogs.\"\n    ]\n  },\n  {\n    \"product\": \"Term life\",\n    \"fileName\": \"term-life-guide.pdf\",\n    \"title\": \"Northpoint Insurance: Term life cover (sample product guide)\",\n    \"paragraphs\": [\n      \"About this document. This is a fictional sample product guide used for training. It describes Northpoint Term Life Cover for adults living in the UK.\",\n      \"Cover. Term Life Cover pays a lump sum to your beneficiaries if you die during the term. Terms run from 10 to 40 years and cover runs from £50,000 to £1,000,000. Level term keeps the payout the same. Decreasing term lowers the payout each year and suits a repayment mortgage.\",\n      \"Critical illness option. Add Critical Illness Cover to receive a lump sum if you are diagnosed with a listed condition such as cancer, heart attack or stroke. Cover ends after one payout.\",\n      \"Who can apply. Adults aged 18 to 65 who live in the UK. You must answer health and lifestyle questions honestly. Smokers pay about twice the price of non-smokers.\",\n      \"What is not covered. Death by suicide in the first 12 months is not covered. Claims where health or lifestyle questions were answered untruthfully are not covered.\",\n      \"Making a claim. Your beneficiaries need the death certificate and the policy number. We aim to pay valid claims within 10 working days. You can place the policy in trust.\",\n      \"Price and cancelling. A non-smoker aged 30 pays from £9 per month for £100,000 of level term cover over 25 years. You can cancel within 30 days of buying without charge.\"\n    ]\n  }\n];\n\nfunction wrap(text, width = 86) {\n  const out = []; let line = '';\n  for (const w of text.split(' ')) {\n    if ((line + ' ' + w).trim().length > width) { out.push(line); line = w; }\n    else line = (line + ' ' + w).trim();\n  }\n  if (line) out.push(line);\n  return out;\n}\n\nfunction makePdf(title, paragraphs) {\n  const esc = (s) => s.replace(/\\\\/g, '\\\\\\\\').replace(/\\(/g, '\\\\(').replace(/\\)/g, '\\\\)');\n  const lines = [];\n  for (const p of paragraphs) { lines.push(...wrap(p)); lines.push(''); }\n  const pages = [];\n  for (let i = 0; i < lines.length; i += 48) pages.push(lines.slice(i, i + 48));\n  const objs = [];\n  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';\n  objs[2] = '<< /Type /Pages /Kids [' + pages.map((_, i) => (5 + i * 2) + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>';\n  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';\n  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';\n  pages.forEach((pl, i) => {\n    let s = '';\n    if (i === 0) s += 'BT /F2 16 Tf 56 790 Td (' + esc(title) + ') Tj ET\\n';\n    s += 'BT /F1 11 Tf 56 ' + (i === 0 ? 760 : 790) + ' Td 14 TL\\n';\n    for (const l of pl) s += '(' + esc(l) + ') Tj T*\\n';\n    s += 'ET';\n    objs[5 + i * 2] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (6 + i * 2) + ' 0 R >>';\n    objs[6 + i * 2] = '<< /Length ' + Buffer.byteLength(s, 'latin1') + ' >>\\nstream\\n' + s + '\\nendstream';\n  });\n  let out = '%PDF-1.4\\n'; const offs = [];\n  for (let n = 1; n < objs.length; n++) { offs[n] = Buffer.byteLength(out, 'latin1'); out += n + ' 0 obj\\n' + objs[n] + '\\nendobj\\n'; }\n  const xref = Buffer.byteLength(out, 'latin1');\n  out += 'xref\\n0 ' + objs.length + '\\n0000000000 65535 f \\n';\n  for (let n = 1; n < objs.length; n++) out += String(offs[n]).padStart(10, '0') + ' 00000 n \\n';\n  out += 'trailer\\n<< /Size ' + objs.length + ' /Root 1 0 R >>\\nstartxref\\n' + xref + '\\n%%EOF';\n  return Buffer.from(out, 'latin1');\n}\n\nconst items = [];\nfor (const d of docs) {\n  const binary = await this.helpers.prepareBinaryData(makePdf(d.title, d.paragraphs), d.fileName, 'application/pdf');\n  items.push({ json: { product: d.product, fileName: d.fileName }, binary: { data: binary } });\n}\nreturn items;"
+      },
+      "id": "dbeda61a-089b-43d8-8c9d-ec87ecd0b61a",
+      "name": "Sample insurance PDFs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "insurance_products",
+          "mode": "id"
+        },
+        "clearStore": true
+      },
+      "id": "ece27982-994a-45e0-9690-7c972f665d8a",
+      "name": "Add to vector store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text"
+      },
+      "id": "71109592-926d-4ea4-96c8-f129ea88be25",
+      "name": "Embeddings (ingest)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        400,
+        1328
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "WU2tVMn03RzKY8j3",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "product",
+                "value": "={{ $json.product }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "15191790-0d99-4142-adcc-429946024e01",
+      "name": "PDF Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 80,
+        "options": {}
+      },
+      "id": "65c23f40-9f3d-4ac7-8f68-dd8f79b3d194",
+      "name": "Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        608,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "3d537704-0fde-4747-b91e-fa27316ee96a",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "8690e19b-a62d-4dd6-b453-f9b441b32b9d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the router for an insurance assistant at Northpoint Insurance, a fictional sample company. Pick the right specialist for each question and call it. Do not answer from your own knowledge. Specialists: Policy agent for what products cover, exclude and require; Quote agent for rough price estimates; Travel agent for weather and destination questions before a trip. If a question needs more than one specialist, call each one, then combine the answers in a short reply."
+        }
+      },
+      "id": "c85f4626-0c88-469a-8f3e-5f6310763a32",
+      "name": "Router agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.8:latest",
+        "options": {}
+      },
+      "id": "cfd1d6db-cee6-461d-8c08-5c63c17b8cc2",
+      "name": "Ollama model (router)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        160,
+        256
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "WU2tVMn03RzKY8j3",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "1e7fc71a-aa33-43fe-87e3-f4bfbd26ad9b",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Answers questions about what the insurance products cover, exclude, require and how claims work. Pass the full question.",
+        "text": "={{ $fromAI('Prompt', 'The full question for this specialist, with all needed context', 'string') }}",
+        "options": {
+          "systemMessage": "You are the policy specialist. Always search the Insurance products tool first and name the product guide you used. If it has no answer, say so. Reply in two sentences at most."
+        }
+      },
+      "id": "ad64bbde-dba6-48c4-9a52-06d202527704",
+      "name": "Policy agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        560,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.8:latest",
+        "options": {}
+      },
+      "id": "c88a7921-da7f-48f0-93cc-7d0334c4bcee",
+      "name": "Ollama model (policy)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        480,
+        528
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "WU2tVMn03RzKY8j3",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the insurance product guides (home contents, car, travel, pet, term life). Use it for what is covered, what is excluded, excess, claims and prices.",
+        "memoryKey": {
+          "__rl": true,
+          "value": "insurance_products",
+          "mode": "id"
+        }
+      },
+      "id": "8bb13aad-fc78-41e9-af74-3058e9184772",
+      "name": "Insurance products",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        640,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text"
+      },
+      "id": "504c744b-8de1-4275-923c-cf7584f6259a",
+      "name": "Embeddings (query)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        640,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Gives a rough monthly price estimate for home contents, pet or term life cover. Pass the product and the details.",
+        "text": "={{ $fromAI('Prompt', 'The full question for this specialist, with all needed context', 'string') }}",
+        "options": {
+          "systemMessage": "You are the quote specialist. Use the Calculator for the estimate. Sample rates: home contents £0.425 per £1,000 of cover per month; pet cover £15 per month for cats and £22 per month for dogs; term life £9 per month per £100,000 for a non-smoker aged 30 over 25 years, doubled for smokers. For anything else, say you cannot quote. Show the calculation in one line and say that it is only an estimate."
+        }
+      },
+      "id": "d270a54a-2196-4428-8228-3511b32cdd82",
+      "name": "Quote agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        944,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.8:latest",
+        "options": {}
+      },
+      "id": "0be07239-54ef-4b4b-a9c7-3a0f901e042e",
+      "name": "Ollama model (quote)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        864,
+        528
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "WU2tVMn03RzKY8j3",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "7b798d8f-4d7d-4696-85f4-9ebd56e1de40",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Answers weather and destination questions before a trip. Pass the place and the day.",
+        "text": "={{ $fromAI('Prompt', 'The full question for this specialist, with all needed context', 'string') }}",
+        "options": {
+          "systemMessage": "You are the travel specialist. Work out the latitude and longitude of the place, then use the Weather tool. Reply with the temperature, the chance of rain and one practical tip."
+        }
+      },
+      "id": "1b405484-f52c-4ac4-962e-0c0f8d319365",
+      "name": "Travel agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1328,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen3.8:latest",
+        "options": {}
+      },
+      "id": "a5ba8eed-f516-4a87-a376-aa38c99a8231",
+      "name": "Ollama model (travel)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        528
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "WU2tVMn03RzKY8j3",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get the current weather and today's forecast for a place. Needs the latitude and longitude of the place.",
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{ $fromAI('latitude', 'Latitude of the place as a decimal number, for example 51.75', 'number') }}&longitude={{ $fromAI('longitude', 'Longitude of the place as a decimal number, for example -1.26', 'number') }}&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto",
+        "options": {}
+      },
+      "id": "e8768f34-e4b6-4d7a-bd4f-65b2044e9516",
+      "name": "Weather",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1408,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Router\nPicks a specialist for each question.",
+        "height": 700,
+        "width": 560,
+        "color": 4
+      },
+      "id": "bb73ed73-3fea-4771-9ce6-e927f55eb4db",
+      "name": "Sticky Note 1 · Route",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Specialists\nEach agent has its own model, tools and prompt.",
+        "height": 960,
+        "width": 1260,
+        "color": 7
+      },
+      "id": "3d898d05-3573-4c03-a57a-e3c13b2b47db",
+      "name": "Sticky Note 2 · Speci",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        496,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Knowledge base\nPDFs to chunks to embeddings. Run once.",
+        "height": 760,
+        "width": 1000,
+        "color": 5
+      },
+      "id": "cb6cf863-85e8-49f1-9934-fcd81c1fb789",
+      "name": "Sticky Note 3 · Knowl",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        960
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Sample insurance PDFs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample insurance PDFs": {
+      "main": [
+        [
+          {
+            "node": "Add to vector store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (ingest)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Add to vector store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Add to vector store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "PDF Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Router agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama model (router)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Router agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Router agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Policy agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Router agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quote agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Router agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Travel agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Router agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama model (policy)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Policy agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insurance products": {
+      "ai_tool": [
+        [
+          {
+            "node": "Policy agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (query)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insurance products",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama model (quote)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Quote agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Quote agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama model (travel)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Travel agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "Travel agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "11fc62be-f8f3-4f4e-b20c-83e5b251c849",
+  "meta": {
+    "instanceId": "97da07f845a014e2257cbb773c2c5a436a96b9ff7542cf37f9c55bef2a8e9147"
+  },
+  "nodeGroups": [],
+  "id": "e6PU2kejLCATr7OO",
+  "tags": []
+}

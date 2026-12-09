@@ -1,0 +1,363 @@
+{
+  "name": "Check invoice approval",
+  "nodes": [
+    {
+      "id": "ab4778a2-cb2c-42e3-9dcd-f62bef1abe8e",
+      "name": "When called by an agent",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "invoiceId",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2c7e64df-9e18-4e35-88c5-b71f80eed571",
+      "name": "Get invoice",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "HVGJm977VPdGmuel",
+          "mode": "id"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoiceId",
+              "condition": "eq",
+              "keyValue": "={{ $json.invoiceId }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "6d8eb6a0-a1d4-4794-b7f4-4635a09a71d2",
+      "name": "Check policy",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Not found",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "bdab4d09-ad99-44b1-a307-93d5e1f22864",
+                    "leftValue": "={{ $json.invoiceId }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notExists",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "Reject",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "f75505b1-266d-447e-b1e9-da0547fb14f4",
+                    "leftValue": "={{ !$json.vendorApproved || !$json.poNumber || $json.amount > $json.poAmount * 1.05 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "Escalate",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "424531e0-eddc-429c-b9de-54548d5c4644",
+                    "leftValue": "={{ $json.amount > 10000 }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Approve"
+        }
+      }
+    },
+    {
+      "id": "faf724f0-5046-443c-86be-7ae395a1a696",
+      "name": "Decision: not found",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        -240
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bffcd1f6-1d59-47af-971d-fa9cb7c6fd76",
+              "name": "decision",
+              "value": "not_found",
+              "type": "string"
+            },
+            {
+              "id": "6941f7cf-0227-424a-b33e-2cf0f257aa0b",
+              "name": "reason",
+              "value": "No invoice exists with this ID",
+              "type": "string"
+            },
+            {
+              "id": "85b2d7c7-ef3e-440e-8330-5b25796c80fe",
+              "name": "invoiceId",
+              "value": "={{ $('When called by an agent').item.json.invoiceId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "18101dfe-2bc2-47b4-b206-6520640b1b36",
+      "name": "Decision: reject",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        -80
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8423ebc5-5d2f-4639-9821-ba3a11a64397",
+              "name": "decision",
+              "value": "reject",
+              "type": "string"
+            },
+            {
+              "id": "6f0dde6e-6203-413c-af6f-f92e57cbaedb",
+              "name": "reason",
+              "value": "={{ !$json.vendorApproved ? 'Vendor is not on the approved list' : !$json.poNumber ? 'No purchase order number on the invoice' : 'Amount is more than 5% above the purchase order' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "5b7cb102-2637-47f3-8a81-926563a92480",
+      "name": "Decision: escalate",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        80
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d56045c-5ad5-4bdb-b104-a7d2c133e6d7",
+              "name": "decision",
+              "value": "escalate",
+              "type": "string"
+            },
+            {
+              "id": "6d6dab29-9ac7-4564-adb0-3112511be174",
+              "name": "reason",
+              "value": "Amount is above £10,000, so a manager must approve it",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "51edaa18-15ed-42c0-9e3f-f552919bc3df",
+      "name": "Decision: approve",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        240
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d30d580-916c-4e14-ab8b-dfc85583fe4e",
+              "name": "decision",
+              "value": "approve",
+              "type": "string"
+            },
+            {
+              "id": "f704fc9c-6819-42ca-b748-37aaf92c769f",
+              "name": "reason",
+              "value": "Approved vendor, purchase order matches within 5%, and the amount is £10,000 or less",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9919e7e8-f0d9-4f52-849f-f304282e8e73",
+      "name": "Sticky Note policy",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -320
+      ],
+      "parameters": {
+        "content": "## Approval policy\n1. Reject if the vendor is not approved, there is no purchase order, or the amount is more than 5% above the purchase order.\n2. Escalate if the amount is above £10,000.\n3. Otherwise approve.",
+        "width": 280,
+        "height": 220,
+        "color": 7
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When called by an agent": {
+      "main": [
+        [
+          {
+            "node": "Get invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get invoice": {
+      "main": [
+        [
+          {
+            "node": "Check policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check policy": {
+      "main": [
+        [
+          {
+            "node": "Decision: not found",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decision: reject",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decision: escalate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decision: approve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "19fe55fe-96cc-4215-83e8-9b791b0cf8a9",
+  "meta": {
+    "instanceId": "97da07f845a014e2257cbb773c2c5a436a96b9ff7542cf37f9c55bef2a8e9147"
+  },
+  "nodeGroups": [],
+  "id": "ApPKuepJofjOXerq",
+  "tags": []
+}
