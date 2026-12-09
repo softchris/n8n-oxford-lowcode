@@ -1,0 +1,167 @@
+{
+  "name": "1 · First agent (OpenAI)",
+  "nodes": [
+    {
+      "id": "cb09e655-24dc-411f-8f9f-df0bf3c3c06e",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "webhookId": "62892348-555b-41e9-aa25-d013e35d9aa2"
+    },
+    {
+      "id": "714f682d-b723-411f-bf5a-bac8856ebe30",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        0
+      ],
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a friendly assistant for students on a low-code course. For weather questions, work out the latitude and longitude of the place yourself, then use the Weather tool. Use Wikipedia for factual background. Keep answers short and say which tool you used."
+        }
+      }
+    },
+    {
+      "id": "37c1cdec-ad86-468f-88ba-f9adfc861068",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        200,
+        260
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "P2te1hgSpP3R9mIN",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "id": "88638ff7-24d5-4558-a147-807e17ea4572",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        360,
+        260
+      ],
+      "parameters": {
+        "contextWindowLength": 10
+      }
+    },
+    {
+      "id": "d48d070d-2d95-463d-9ab7-74ee677e7969",
+      "name": "Weather",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        520,
+        260
+      ],
+      "parameters": {
+        "toolDescription": "Get the current weather and today's forecast for a place. Needs the latitude and longitude of the place.",
+        "method": "GET",
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude={{ $fromAI('latitude', 'Latitude of the place as a decimal number, for example 51.75', 'number') }}&longitude={{ $fromAI('longitude', 'Longitude of the place as a decimal number, for example -1.26', 'number') }}&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto",
+        "options": {}
+      }
+    },
+    {
+      "id": "7a6fa6a6-d980-45f6-add7-efb79af7918b",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        680,
+        260
+      ],
+      "parameters": {}
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a906c9d9-fd3e-4fc3-be1f-4af4b9a4e1e9",
+  "meta": {
+    "instanceId": "97da07f845a014e2257cbb773c2c5a436a96b9ff7542cf37f9c55bef2a8e9147"
+  },
+  "nodeGroups": [],
+  "id": "rjWibtODp8fj8gHh",
+  "tags": []
+}
